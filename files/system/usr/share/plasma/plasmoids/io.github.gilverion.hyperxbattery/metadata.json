@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "KPlugin": {
+    "Id": "io.github.gilverion.hyperxbattery",
+    "Name": "HyperX Akku",
+    "Description": "Akkustand des HyperX Cloud III S",
+    "Icon": "audio-headphones",
+    "Version": "1.0"
+  }
+}

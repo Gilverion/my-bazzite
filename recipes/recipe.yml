@@ -12,6 +12,11 @@ image-version: stable # You can pin to a specific version of Fedora as well
 # module configuration, executed in order
 # you can include multiple instances of the same module
 modules:
+  - type: files
+    files:
+      - source: system
+        destination: /
+
   - type: dnf
     repos:
       copr:
@@ -22,16 +27,26 @@ modules:
         - coolercontrol
         - ckb-next
         - faugus-launcher
+        - python3-pyside6
         - "https://discord.com/api/download?platform=linux&format=rpm"
   - type: systemd
     system:
       enabled:
         - coolercontrold.service
-        - ckb-next-daemon.service           
+        - ckb-next-daemon.service
+    user:
+      enabled:
+        - hyperx-battery.service
   - type: script
     scripts:
     #   - install-official-discord.sh
        - install-ms-fonts.sh
 
         
+  - type: script
+    snippets:
+      - "chmod 0755 /usr/bin/hyperx-battery"
+      - "sed -i 's/^#\\?Experimental *=.*/Experimental = true/' /etc/bluetooth/main.conf"
+      - "grep -q '^Experimental = true' /etc/bluetooth/main.conf"
+
   - type: signing

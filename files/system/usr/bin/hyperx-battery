@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+"""Akkuanzeige für HyperX Cloud III S Wireless über Bluetooth (BlueZ).
+Aufruf: hyperx-battery.py          -> Tray-Icon
+        hyperx-battery.py --once   -> einmal im Terminal ausgeben"""
+import re, subprocess, sys
+
+NAME = "HyperX Cloud III S"
+
+def bt(*args):
+    return subprocess.run(["bluetoothctl", *args], capture_output=True,
+                          text=True, timeout=5).stdout
+
+def read_status():
+    """Gibt (Prozent oder None, Text) zurück."""
+    try:
+        for line in bt("devices", "Connected").splitlines():
+            parts = line.split(" ", 2)
+            if len(parts) == 3 and parts[0] == "Device" and NAME in parts[2]:
+                m = re.search(r"Battery Percentage:.*\((\d+)\)", bt("info", parts[1]))
+                level = int(m.group(1)) if m else 0
+                if 0 < level <= 100:
+                    return level, f"{NAME}: {level} %"
+                return None, "Kein gültiger Akkuwert"
+    except (OSError, subprocess.TimeoutExpired):
+        return None, "bluetoothctl antwortet nicht"
+    return None, "Headset nicht verbunden"
+
+def tray():
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
+    from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)
+    icon = QSystemTrayIcon()
+    menu = QMenu()
+    warned = False
+
+    def update():
+        nonlocal warned
+        level, text = read_status()
+        pix = QPixmap(64, 64)
+        pix.fill(Qt.transparent)
+        p = QPainter(pix)
+        font = QFont()
+        font.setPixelSize(34 if level == 100 else 46)
+        font.setBold(True)
+        p.setFont(font)
+        low = level is not None and level <= 15
+        p.setPen(QColor("#ff5555" if low else "#3daee9"))
+        p.drawText(pix.rect(), Qt.AlignCenter, "–" if level is None else str(level))
+        p.end()
+        icon.setIcon(QIcon(pix))
+        icon.setToolTip(text)
+        if low and not warned:
+            icon.showMessage("Akku fast leer", text, QSystemTrayIcon.Warning)
+        warned = low
+
+    menu.addAction("Aktualisieren", update)
+    menu.addAction("Beenden", app.quit)
+    icon.setContextMenu(menu)
+    timer = QTimer()
+    timer.timeout.connect(update)
+    timer.start(60_000)
+    update()
+    icon.show()
+    sys.exit(app.exec())
+
+if __name__ == "__main__":
+    if "--once" in sys.argv:
+        print(read_status()[1])
+    else:
+        tray()

@@ -31,12 +31,9 @@ PlasmoidItem {
             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
             Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
         }
-        Kirigami.Icon {
-            // Breeze-Icons: battery-000 bis battery-100 in Zehnerschritten
-            source: root.level < 0 ? "battery-missing"
-                : "battery-" + String(Math.round(root.level / 10) * 10).padStart(3, "0")
-            Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-            Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+        PC3.Label {
+            text: ":"
+            font.bold: true
         }
         PC3.Label {
             text: root.level < 0 ? "–" : root.level + " %"

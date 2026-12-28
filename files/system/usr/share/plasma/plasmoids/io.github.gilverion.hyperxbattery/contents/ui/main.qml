@@ -22,24 +22,32 @@ PlasmoidItem {
         }
     }
 
+    // Farben wie die LED am Headset: grün ab 60 %, gelb ab 20 %, sonst rot
+    readonly property color levelColor: level < 0 ? Kirigami.Theme.disabledTextColor
+        : level >= 60 ? Kirigami.Theme.positiveTextColor
+        : level >= 20 ? Kirigami.Theme.neutralTextColor
+        : Kirigami.Theme.negativeTextColor
+
     fullRepresentation: RowLayout {
         Layout.minimumWidth: implicitWidth
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
-            source: "audio-headphones"
+        HeadsetBattery {
+            level: root.level
+            lineColor: Kirigami.Theme.textColor
+            levelColor: root.levelColor
             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
             Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
         }
         PC3.Label {
             text: ":"
+            color: root.levelColor
             font.bold: true
         }
         PC3.Label {
             text: root.level < 0 ? "–" : root.level + " %"
             font.bold: true
-            color: root.level >= 0 && root.level <= 15
-                ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+            color: root.levelColor
         }
     }
 }

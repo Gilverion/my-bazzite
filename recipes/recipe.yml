@@ -39,7 +39,6 @@ modules:
         - hyperx-battery.service
   - type: script
     scripts:
-    #   - install-official-discord.sh
        - install-ms-fonts.sh
 
         

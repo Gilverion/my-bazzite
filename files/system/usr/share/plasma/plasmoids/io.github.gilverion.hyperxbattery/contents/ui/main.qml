@@ -39,11 +39,7 @@ PlasmoidItem {
             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
             Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
         }
-        PC3.Label {
-            text: ":"
-            color: root.levelColor
-            font.bold: true
-        }
+     
         PC3.Label {
             text: root.level < 0 ? "–" : root.level + " %"
             font.bold: true
